@@ -1,12 +1,16 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.scss'
+  standalone: true,
+  imports: [RouterOutlet, ToastModule],
+  providers: [MessageService],
+  template: `
+    <p-toast position="top-right" />
+    <router-outlet />
+  `
 })
-export class App {
-  protected readonly title = signal('pacientes-frontend');
-}
+export class AppComponent {}
