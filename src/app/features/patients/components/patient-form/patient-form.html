@@ -1,1 +1,88 @@
-<p>patient-form works!</p>
+<p-toast />
+<p-card class="m-4 form-container">
+  <ng-template pTemplate="title">
+    {{ isEdit ? '✏️ Editar paciente' : '➕ Nuevo paciente' }}
+  </ng-template>
+  <ng-template pTemplate="content">
+    <form [formGroup]="form">
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>Tipo de documento *</label>
+          <p-select formControlName="documentType" [options]="docTypes"
+            placeholder="Selecciona tipo" [disabled]="isEdit" styleClass="w-full" />
+          <small *ngIf="form.get('documentType')?.invalid && form.get('documentType')?.touched">
+            Campo requerido
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label>Número de documento *</label>
+          <input pInputText formControlName="documentNumber"
+            placeholder="Ej: 1234567890" [readonly]="isEdit" />
+          <small *ngIf="form.get('documentNumber')?.invalid && form.get('documentNumber')?.touched">
+            Campo requerido
+          </small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>Nombres *</label>
+          <input pInputText formControlName="firstName" placeholder="Nombres completos" />
+          <small *ngIf="form.get('firstName')?.invalid && form.get('firstName')?.touched">
+            Campo requerido
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label>Apellidos *</label>
+          <input pInputText formControlName="lastName" placeholder="Apellidos completos" />
+          <small *ngIf="form.get('lastName')?.invalid && form.get('lastName')?.touched">
+            Campo requerido
+          </small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>Fecha de nacimiento *</label>
+          <p-datepicker formControlName="birthDate" dateFormat="yy-mm-dd"
+            [showIcon]="true" styleClass="w-full" />
+          <small *ngIf="form.get('birthDate')?.invalid && form.get('birthDate')?.touched">
+            Campo requerido
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label>Teléfono</label>
+          <input pInputText formControlName="phoneNumber" placeholder="Ej: 3001234567" />
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label>Email</label>
+        <input pInputText formControlName="email" placeholder="correo@ejemplo.com" type="email" />
+        <small *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
+          Email inválido
+        </small>
+      </div>
+
+      <div class="form-actions">
+        <p-button
+          [label]="isEdit ? 'Guardar cambios' : 'Crear paciente'"
+          icon="pi pi-save"
+          [loading]="loading"
+          [disabled]="form.invalid"
+          (onClick)="submit()" />
+        <p-button
+          label="Cancelar"
+          icon="pi pi-arrow-left"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="cancel()" />
+      </div>
+
+    </form>
+  </ng-template>
+</p-card>

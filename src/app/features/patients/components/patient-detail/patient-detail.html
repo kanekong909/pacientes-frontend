@@ -1,1 +1,82 @@
-<p>patient-detail works!</p>
+<p-card class="m-4 detail-card">
+  <ng-template pTemplate="title">
+    👤 Detalle del paciente
+  </ng-template>
+  <ng-template pTemplate="content">
+
+    <div *ngIf="patient; else loading">
+
+      <div class="detail-section">
+        <div class="detail-section-title">Identificación</div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Tipo de documento</label>
+            <span>{{ patient.documentType }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Número de documento</label>
+            <span>{{ patient.documentNumber }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Información personal</div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Nombres</label>
+            <span>{{ patient.firstName }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Apellidos</label>
+            <span>{{ patient.lastName }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Fecha de nacimiento</label>
+            <span>{{ patient.birthDate | date:'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Contacto</div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Teléfono</label>
+            <span>{{ patient.phoneNumber || '—' }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Email</label>
+            <span>{{ patient.email || '—' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Sistema</div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Fecha de creación</label>
+            <span>{{ patient.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-actions">
+        <p-button label="Editar" icon="pi pi-pencil"
+          severity="warn" (onClick)="edit()" />
+        <p-button label="Volver al listado" icon="pi pi-arrow-left"
+          severity="secondary" [outlined]="true" (onClick)="back()" />
+      </div>
+
+    </div>
+
+    <ng-template #loading>
+      <div class="empty-state">
+        <i class="pi pi-spin pi-spinner"></i>
+        Cargando información del paciente...
+      </div>
+    </ng-template>
+
+  </ng-template>
+</p-card>

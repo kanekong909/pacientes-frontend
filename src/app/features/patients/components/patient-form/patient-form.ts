@@ -19,79 +19,8 @@ import { PatientService } from '../../../../core/services/patient.service';
     SelectModule, DatePickerModule, CardModule, ToastModule
   ],
   providers: [MessageService],
-  template: `
-    <p-toast />
-    <p-card class="m-4">
-      <ng-template pTemplate="title">{{ isEdit ? 'Editar paciente' : 'Nuevo paciente' }}</ng-template>
-      <ng-template pTemplate="content">
-        <form [formGroup]="form" class="flex flex-column gap-3">
-
-          <div class="flex flex-column gap-1">
-            <label>Tipo de documento *</label>
-            <p-select formControlName="documentType" [options]="docTypes"
-              placeholder="Selecciona tipo" [disabled]="isEdit" />
-            <small class="text-red-500" *ngIf="form.get('documentType')?.invalid && form.get('documentType')?.touched">
-              Campo requerido
-            </small>
-          </div>
-
-          <div class="flex flex-column gap-1">
-            <label>Número de documento *</label>
-            <input pInputText formControlName="documentNumber" placeholder="Número de documento" [readonly]="isEdit" />
-            <small class="text-red-500" *ngIf="form.get('documentNumber')?.invalid && form.get('documentNumber')?.touched">
-              Campo requerido
-            </small>
-          </div>
-
-          <div class="flex flex-column gap-1">
-            <label>Nombres *</label>
-            <input pInputText formControlName="firstName" placeholder="Nombres" />
-            <small class="text-red-500" *ngIf="form.get('firstName')?.invalid && form.get('firstName')?.touched">
-              Campo requerido
-            </small>
-          </div>
-
-          <div class="flex flex-column gap-1">
-            <label>Apellidos *</label>
-            <input pInputText formControlName="lastName" placeholder="Apellidos" />
-            <small class="text-red-500" *ngIf="form.get('lastName')?.invalid && form.get('lastName')?.touched">
-              Campo requerido
-            </small>
-          </div>
-
-          <div class="flex flex-column gap-1">
-            <label>Fecha de nacimiento *</label>
-            <p-datepicker formControlName="birthDate" dateFormat="yy-mm-dd" [showIcon]="true" />
-            <small class="text-red-500" *ngIf="form.get('birthDate')?.invalid && form.get('birthDate')?.touched">
-              Campo requerido
-            </small>
-          </div>
-
-          <div class="flex flex-column gap-1">
-            <label>Teléfono</label>
-            <input pInputText formControlName="phoneNumber" placeholder="Teléfono" />
-          </div>
-
-          <div class="flex flex-column gap-1">
-            <label>Email</label>
-            <input pInputText formControlName="email" placeholder="Email" type="email" />
-            <small class="text-red-500" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
-              Email inválido
-            </small>
-          </div>
-
-          <div class="flex gap-2 mt-3">
-            <p-button [label]="isEdit ? 'Guardar cambios' : 'Crear paciente'"
-              icon="pi pi-save" [loading]="loading" [disabled]="form.invalid"
-              (onClick)="submit()" />
-            <p-button label="Cancelar" icon="pi pi-times" severity="secondary"
-              (onClick)="cancel()" />
-          </div>
-
-        </form>
-      </ng-template>
-    </p-card>
-  `
+  templateUrl: './patient-form.html',
+  styleUrl: './patient-form.scss'
 })
 export class PatientFormComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -151,12 +80,26 @@ export class PatientFormComponent implements OnInit {
       });
     } else {
       this.patientService.create(payload).subscribe({
-        next: () => {
-          this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Paciente creado.' });
-          setTimeout(() => this.router.navigate(['/patients']), 1000);
-        },
-        error: () => { this.loading = false; }
-      });
+          next: () => {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Éxito',
+              detail: 'Paciente creado correctamente.'
+            });
+            setTimeout(() => this.router.navigate(['/patients']), 1000);
+          },
+          error: (err) => {
+            this.loading = false;
+            if (err.status === 409) {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'Documento duplicado',
+                detail: err.error?.message || 'Ya existe un paciente con ese tipo y número de documento.',
+                life: 6000
+              });
+            }
+          }
+        });
     }
   }
 

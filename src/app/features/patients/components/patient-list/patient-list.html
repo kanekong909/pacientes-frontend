@@ -1,1 +1,108 @@
-<p>patient-list works!</p>
+<p-toast />
+<p-confirmDialog />
+<p-card class="m-4">
+  <ng-template pTemplate="title">
+    <div class="flex align-items-center justify-content-between">
+      <span>🏥 Gestión de Pacientes</span>
+      <p-button
+        label="Exportar Excel"
+        icon="pi pi-file-excel"
+        severity="success"
+        [outlined]="true"
+        [loading]="exporting"
+        (onClick)="exportExcel()" />
+    </div>
+  </ng-template>
+  <ng-template pTemplate="content">
+
+    <div class="filter-bar">
+      <div class="search-input-wrapper">
+        <i class="pi pi-search search-icon"></i>
+        <input
+          pInputText
+          placeholder="Buscar por nombre..."
+          [(ngModel)]="filterName"
+          (ngModelChange)="onNameChange($event)"
+          class="search-input" />
+        <i class="pi pi-spin pi-spinner search-spinner" *ngIf="searching"></i>
+      </div>
+      <div class="search-input-wrapper">
+        <i class="pi pi-id-card search-icon"></i>
+        <input
+          pInputText
+          placeholder="Número de documento exacto"
+          [(ngModel)]="filterDoc"
+          (ngModelChange)="onDocChange($event)"
+          class="search-input" />
+      </div>
+      <p-button
+        label="Limpiar"
+        icon="pi pi-times"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="clear()" />
+      <p-button
+        label="Nuevo paciente"
+        icon="pi pi-plus"
+        severity="success"
+        (onClick)="goToNew()" />
+    </div>
+
+    <div class="results-info" *ngIf="!loading">
+      {{ totalCount }} paciente{{ totalCount !== 1 ? 's' : '' }} encontrado{{ totalCount !== 1 ? 's' : '' }}
+    </div>
+
+    <p-table
+      [value]="patients"
+      [loading]="loading"
+      [rows]="10"
+      [paginator]="true"
+      [rowsPerPageOptions]="[5, 10, 20]"
+      responsiveLayout="scroll"
+      styleClass="p-datatable-sm p-datatable-striped p-datatable-gridlines">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Documento</th>
+          <th>Nombre</th>
+          <th>Apellidos</th>
+          <th>Email</th>
+          <th>Teléfono</th>
+          <th>Fecha creación</th>
+          <th style="text-align:center">Acciones</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-p>
+        <tr>
+          <td>
+            <p-tag [value]="p.documentType" severity="info" styleClass="mr-2" />
+            {{ p.documentNumber }}
+          </td>
+          <td>{{ p.firstName }}</td>
+          <td>{{ p.lastName }}</td>
+          <td>{{ p.email || '—' }}</td>
+          <td>{{ p.phoneNumber || '—' }}</td>
+          <td>{{ p.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>
+            <div class="action-buttons" style="justify-content:center">
+              <p-button icon="pi pi-eye" severity="info" [rounded]="true" [text]="true"
+                (onClick)="view(p)" pTooltip="Ver detalle" tooltipPosition="top" />
+              <p-button icon="pi pi-pencil" severity="warn" [rounded]="true" [text]="true"
+                (onClick)="edit(p)" pTooltip="Editar" tooltipPosition="top" />
+              <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [text]="true"
+                (onClick)="confirmDelete(p)" pTooltip="Eliminar" tooltipPosition="top" />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="empty">
+        <tr>
+          <td colspan="7" style="text-align:center; padding: 2rem; color: #6b7280;">
+            <i class="pi pi-inbox" style="font-size:2rem; display:block; margin-bottom:0.5rem"></i>
+            No se encontraron pacientes.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+  </ng-template>
+</p-card>
